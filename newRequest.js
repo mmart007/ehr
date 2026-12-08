@@ -24,36 +24,76 @@ class Patient {
 
 class DisplayRequests {
     constructor (/*patient , */layout){
-        //this.patient = patient;
         this.layout = layout;
-
-        this.requestContainer = document.createElement('div');
-        this.patient = document.createElement('p');
-        this.requestDate = document.createElement('p');
-        this.urgency = document.createElement('p');
-        this.serviceCategory = document.createElement('p');
-        this.description = document.createElement('p');
     }
 
-    createRequestDiv(request) {
+        createHeaderDiv() {
+        const headerContainer = document.createElement('div');
+        headerContainer.classList.add('request-header');
+
+        const headers = [
+            '',
+            ...(this.layout === 'patient' ? ['Patient'] : []),
+            'Date',
+            'Urgency',
+            'Status',
+            'Category',
+            'Description',
+        ];
+
+        for (const label of headers) {
+            const p = document.createElement('p');
+            p.textContent = label;
+            headerContainer.appendChild(p);
+        }
+        return headerContainer;
+    }
+
+    createRequestDiv(request, defaultStatus = 'pending') {
         const requestContainer = document.createElement('div');
         requestContainer.classList.add('request-card');
 
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.classList.add('request-checkbox');
+        requestContainer.appendChild(checkbox);
+
         const fields = [
             ...(this.layout === 'patient' ? [['patient', request.patient]] : []),
-            ['date', request.requestDate],
+            ['due-date', request.requestDate],
             ['urgency', request.urgency],
-            ['category', request.serviceCategory],
-            ['description', request.description],
             ['status', request.status],
+            ['service-category', request.serviceCategory],
+            ['description', request.description],
         ];
+        
 
-        for (const [key, value] of fields) {
-            const p = document.createElement('p');
-            p.classList.add(`request-${key}`);
-            p.textContent = value;
-            requestContainer.appendChild(p);
-        }
+        fields.forEach(([name, value]) => {
+            let cellControl;
+
+            if (name === 'status') {
+            // Create a text input now (easy to swap for a <select> later)
+            cellControl = document.createElement('input');
+            cellControl.type = 'text';
+            cellControl.name = 'status';
+            cellControl.value = defaultStatus;
+            } else {
+                const form = document.querySelector('#new-request-form');
+                const original = form.elements[name];
+                console.log(form.elements[name]);
+            if (!original) return;
+
+            cellControl = original.cloneNode(true);
+            cellControl.removeAttribute('id');
+            cellControl.value = original.value;
+            }
+
+            cellControl.classList.add('cell-input');
+            cellControl.readOnly = true;
+            cellControl.disabled = true;
+            requestContainer.appendChild(cellControl);
+        });
+        requestContainer.dataset.urgency = request.urgency.toLowerCase();
         return requestContainer;
     }
 }
@@ -72,18 +112,26 @@ class screenController {
         this.description = document.querySelector('#description');
         this.serviceCategory = document.querySelector('#service-category');
         this.confirmButton = document.querySelector('#confirm-btn');
+        this.cancelButton = document.querySelector('#cancel-btn');
         
         this.newRequestButton.addEventListener('click', () => {
             this.openModal();
         });
+
         this.confirmButton.addEventListener('click', (event) => {
             event.preventDefault();
             this.createRequest();
         });
+
+        this.cancelButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            this.closeModal();
+        })
     }
     
     openModal() {
         this.inputModal.style.display = 'block';
+        patient.focus();
     }
 
     closeModal() {
@@ -104,6 +152,9 @@ class screenController {
     }
     
     displayRequest(request) {
+        if (this.schedule.children.length===0) {
+            this.schedule.appendChild(this.requestDisplay.createHeaderDiv());
+        }
         schedule.appendChild(request);
     }
 }

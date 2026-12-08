@@ -1,3 +1,99 @@
+*, *::before, *::after { 
+  box-sizing: border-box; 
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+}
+
+h1{ 
+  padding: 1rem;
+  text-align: center;
+}
+
+header{
+  padding: 1rem; 
+  text-align: center;
+}
+
+#make-request{ 
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
 #new-request-modal{
-    display: none;
+    margin: auto auto; 
+    padding: 0.75rem;
+    text-align: left;
+
+}
+
+.form-group {
+  padding: 0.5rem 0;
+}
+.form-group > *{
+  vertical-align: top;
+  padding: 0.25rem;
+}
+
+.form-buttons {
+  display:flex;
+  justify-content: space-evenly;
+  gap: 1rem;
+}
+
+#new-request-modal button {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+#schedule {
+  display: grid;
+  grid-template-columns: repeat(6, max-content) minmax(200px, 1fr);
+  column-gap: 1rem;
+}
+
+.request-card, .request-header {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+}
+
+.request-header{
+  font-weight: 700;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.request-card[data-urgency="high"]{
+  background-color: #e95f5f;
+}
+
+.request-card[data-urgency="medium"]{
+  background-color: #e9d65f;
+}
+
+.cell-input {
+  appearance: auto; 
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  border-radius: 0.25rem;
+  border: 1px solid #3b82f6;
+  background: #ffffff;
+}
+
+.cell-input:disabled,
+.cell-input:read-only {
+  opacity: 1; /* overrides browser greying-out on disabled elements */
+  border-color: transparent;
+  background: transparent;
+  appearance: none; /* hides the dropdown arrow on locked <select> */
+  pointer-events: none;
+  resize: none;
+  field-sizing: content;
 }
