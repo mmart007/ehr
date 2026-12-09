@@ -18,9 +18,10 @@ header{
   text-align: center;
 }
 
-#make-request{ 
-  padding: 1rem;
+header button { 
+  padding: 0.5rem;
   border-radius: 0.5rem;
+  width: 9rem; 
 }
 
 #new-request-modal{
@@ -96,4 +97,15 @@ header{
   pointer-events: none;
   resize: none;
   field-sizing: content;
+}
+
+#action-buttons{
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 0.5rem;
+}
+
+.action-select {
+  display: none;
 }

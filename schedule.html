@@ -48,8 +48,16 @@
                 </div>
             </form>
         </dialog>
-        
-        <button id="make-request">Make a request</button>
+        <div id="action-buttons">
+            <button id="make-request">Make a request</button>
+            <select id='request-actions' name="request-actions" class="action-select">
+                <option value="">Select an action</option>
+                <option value="edit">Edit request</option>
+                <option value="document">Document response</option>
+                <option value="assign">Assign to provider</option>
+            </select>
+            <button id="delete-request" class="action-select">Delete</button>
+        </div>
     </header>
     <div id="schedule"></div>
     

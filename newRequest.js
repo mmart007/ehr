@@ -6,7 +6,13 @@ class Request {
         this.serviceCategory = serviceCategory;
         this.description = description;
         this.status = 'pending';
+        this.version = 1;
     }
+
+    changeStatus(newStatus) {
+        this.status = newStatus
+    }
+
 }
 
 class Patient {
@@ -56,6 +62,7 @@ class DisplayRequests {
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.classList.add('request-checkbox');
+ 
         requestContainer.appendChild(checkbox);
 
         const fields = [
@@ -80,7 +87,6 @@ class DisplayRequests {
             } else {
                 const form = document.querySelector('#new-request-form');
                 const original = form.elements[name];
-                console.log(form.elements[name]);
             if (!original) return;
 
             cellControl = original.cloneNode(true);
@@ -113,7 +119,14 @@ class screenController {
         this.serviceCategory = document.querySelector('#service-category');
         this.confirmButton = document.querySelector('#confirm-btn');
         this.cancelButton = document.querySelector('#cancel-btn');
+        this.hiddenActions = document.querySelectorAll('.action-select');
+        this.deleteButton = document.querySelector('#delete-request');
+        this.actionSelector = document.querySelector('#request-actions');
         
+        this.schedule.addEventListener('change', (event) => {
+            this.toggleHiddenActions(event.target)
+        })
+
         this.newRequestButton.addEventListener('click', () => {
             this.openModal();
         });
@@ -127,6 +140,19 @@ class screenController {
             event.preventDefault();
             this.closeModal();
         })
+
+        this.deleteButton.addEventListener('click', () => {
+            // Get all checked boxes
+            const checkedBoxes = this.schedule.querySelectorAll('.request-checkbox:checked');
+  
+            // Map them to their parent elements with a class of request-card
+            const checkedRows = Array.from(checkedBoxes).map(box => box.closest('.request-card'));
+
+            // Example: Log row IDs or remove the rows
+            checkedRows.forEach(row => {
+                row.remove(); 
+            });
+        })
     }
     
     openModal() {
@@ -136,6 +162,19 @@ class screenController {
 
     closeModal() {
         this.inputModal.style.display = 'none';
+    }
+
+    toggleHiddenActions(target) {
+        if(target.classList.contains('request-checkbox')){
+                const anyChecked = Boolean(this.schedule.querySelector('.request-checkbox:checked'));
+                anyChecked ? 
+                    this.hiddenActions.forEach(action => action.style.display = 'inline-block') : 
+                    this.hiddenActions.forEach(action => action.style.display = 'none');
+            }
+    }
+
+    handleAction(target) {
+
     }
 
     createRequest() {
