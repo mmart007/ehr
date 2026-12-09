@@ -106,6 +106,6 @@ header button {
   padding: 0.5rem;
 }
 
-.action-select {
+.action-select, #save-edits {
   display: none;
 }
