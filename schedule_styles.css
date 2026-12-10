@@ -88,8 +88,7 @@ header button {
   background: #ffffff;
 }
 
-.cell-input:disabled,
-.cell-input:read-only {
+.cell-input:disabled {
   opacity: 1; /* overrides browser greying-out on disabled elements */
   border-color: transparent;
   background: transparent;
@@ -97,6 +96,13 @@ header button {
   pointer-events: none;
   resize: none;
   field-sizing: content;
+}
+
+.cell-input.is-editable {
+  appearance: auto;
+  border-color: #3b82f6;
+  background: #ffffff;
+  pointer-events: auto;
 }
 
 #action-buttons{

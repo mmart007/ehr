@@ -8,17 +8,19 @@ class Request {
             urgency, 
             serviceCategory, 
             description,
-            { requestID = crypto.randomUUID(), status = 'pending', version = 1, history = []} = {}
+            { requestID = crypto.randomUUID(), status = 'pending', version = 1, savedAt = new Date().toISOString(), history = []} = {}
         ) 
         {
         this.requestID = requestID;
         this.version = version;
+        this.savedAt = savedAt;
         this.patient = patient;
         this.dueDate = date;
         this.urgency = urgency;
         this.serviceCategory = serviceCategory;
         this.description = description;
         this.status = status;
+        
         this.history = history;
         
     }
@@ -43,7 +45,7 @@ class Request {
                 data.urgency,
                 data.serviceCategory,
                 data.description,
-                { requestID, status: data.status, version: data.version, history: data.history }
+                { requestID, status: data.status, version: data.version, savedAt: data.savedAt, history: data.history }
             );
             }
 
@@ -285,17 +287,17 @@ class screenController {
         const isEditing = this.actionSelector.value === 'edit';
         this.saveEditsButton.style.display = isEditing ? 'block' : 'none';
 
-        this.schedule.querySelectorAll('.request-checkbox').forEach((box) => {
-        const card = box.closest('.request-card');
-        if (!card) return;
-
-        const editable = isEditing && box.checked;
-        const fields = card.querySelectorAll(
-            'input:not(.request-checkbox), select, textarea'
+        const checkedReqs = new Set(this.getCheckedRequests());
+        
+        this.schedule.querySelectorAll('.request-card').forEach((card) => {
+            const editable = isEditing && checkedReqs.has(card);
+            const fields = card.querySelectorAll(
+                'input:not(.request-checkbox), select, textarea'
         );
 
         fields.forEach((field) => {
             field.disabled = !editable;
+            field.classList.toggle('is-editable', editable);
             if ('readOnly' in field) {
             field.readOnly = !editable;
             }
@@ -331,7 +333,7 @@ class screenController {
         req.history ??= [];
         req.history.push({
             version: req.version,
-            savedAt: new Date().toISOString(),
+            savedAt: req.savedAt,
             patient: req.patient,
             dueDate: req.dueDate,
             urgency: req.urgency,
@@ -356,6 +358,7 @@ class screenController {
             });
  
             req.version += 1;
+            req.savedAt = new Date().toISOString();
             card.dataset.urgency = req.urgency.toLowerCase();
             card.querySelector('.request-checkbox').checked = false;
     }
