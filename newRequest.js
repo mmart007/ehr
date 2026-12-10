@@ -1,5 +1,13 @@
 const ACTIVE_REQUESTS = 'ehr_requests_v1';
-const ARCHIVED_REQUESTS = 'deleted_ehr_requests_v1'
+const ARCHIVED_REQUESTS = 'deleted_ehr_requests_v1';
+const REQUEST_FIELDS = [
+    { name: 'patient', prop: 'patient', header: 'Patient'},
+    { name: 'due-date', prop: 'dueDate', header: 'Due date' },
+    { name: 'urgency', prop: 'urgency', header: 'Urgency' },
+    { name: 'status', prop: 'status', header: 'Status' },
+    { name: 'service-category', prop: 'serviceCategory', header: 'Category' },
+    { name: 'description', prop: 'description', header: 'Description' },
+];
 
 class Request {
     constructor(
@@ -76,8 +84,7 @@ class Patient {
 }
 
 class DisplayRequests {
-    constructor (/*patient , */layout){
-        this.layout = layout;
+    constructor (){
     }
 
         createHeaderDiv() {
@@ -86,12 +93,7 @@ class DisplayRequests {
 
         const headers = [
             '',
-            ...(this.layout === 'patient' ? ['Patient'] : []),
-            'Date',
-            'Urgency',
-            'Status',
-            'Category',
-            'Description',
+            ...REQUEST_FIELDS.map((field) => field.header)
         ];
 
         for (const label of headers) {
@@ -113,21 +115,13 @@ class DisplayRequests {
  
         requestContainer.appendChild(checkbox);
 
-        const fields = [
-            ...(this.layout === 'patient' ? [['patient', request.patient]] : []),
-            ['due-date', request.dueDate],
-            ['urgency', request.urgency],
-            ['status', request.status],
-            ['service-category', request.serviceCategory],
-            ['description', request.description],
-        ];
+        const fields = REQUEST_FIELDS.map((field) => [field.name, request[field.prop]]);
         
 
         fields.forEach(([name, value]) => {
             let cellControl;
 
             if (name === 'status') {
-            // Create a text input now (easy to swap for a <select> later)
             cellControl = document.createElement('input');
             cellControl.type = 'text';
             cellControl.name = 'status';
@@ -152,9 +146,9 @@ class DisplayRequests {
     }
 }
 
-class screenController {
+class ScreenController {
     constructor (){
-        this.requestDisplay = new DisplayRequests('patient');
+        this.requestDisplay = new DisplayRequests();
         this.requests = Request.loadRequests();
         this.deletedRequests = this.loadArchive();
 
@@ -364,7 +358,11 @@ class screenController {
     }
 
     deleteRequests (card, req) {
-        this.deletedRequests.push(req);
+        this.deletedRequests.push({
+            requestID: req.requestID,
+            deletedAt: new Date().toISOString(),
+            history: req.history ?? [],
+        });
         delete this.requests[card.dataset.id]
         card.remove();
     }
@@ -374,4 +372,4 @@ class screenController {
     }
 }
 
-screenController = new screenController();
+screenController = new ScreenController();

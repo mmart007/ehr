@@ -1,0 +1,28 @@
+{
+  "name": "ehr",
+  "version": "1.0.0",
+  "description": "This is my working file to test functionality of trying to build an EHR.",
+  "main": "config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "webpack",
+    "watch": "webpack --watch"
+  },
+  
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmart007/ehr.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mmart007/ehr/issues"
+  },
+  "homepage": "https://github.com/mmart007/ehr#readme",
+  "devDependencies": {
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.2"
+  }
+}
