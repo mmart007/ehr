@@ -1,4 +1,5 @@
-const STORAGE_KEY = 'ehr_requests_v1';
+const ACTIVE_REQUESTS = 'ehr_requests_v1';
+const ARCHIVED_REQUESTS = 'deleted_ehr_requests_v1'
 
 class Request {
     constructor(
@@ -23,12 +24,12 @@ class Request {
     }
 
     static saveRequests(requests) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+        localStorage.setItem(ACTIVE_REQUESTS, JSON.stringify(requests));
     }
 
     static loadRequests() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
+            const raw = localStorage.getItem(ACTIVE_REQUESTS);
             if (!raw) return {};
 
             const parsed = JSON.parse(raw);
@@ -153,6 +154,7 @@ class screenController {
     constructor (){
         this.requestDisplay = new DisplayRequests('patient');
         this.requests = Request.loadRequests();
+        this.deletedRequests = this.loadArchive();
 
         this.schedule = document.querySelector('#schedule');
         this.inputModal = document.querySelector('#new-request-modal');
@@ -194,18 +196,18 @@ class screenController {
         });
 
         this.saveEditsButton.addEventListener('click', () => {
-            this.saveEditedRequests();           
+        
+            this.runBulkActions(
+                (card, req) => this.archiveLastVersion(card, req),
+                (card, req) => this.saveEditedRequests(card, req)
+            );
         });
 
         this.deleteButton.addEventListener('click', () => {
-            const checkedBoxes = this.schedule.querySelectorAll('.request-checkbox:checked');
-            const checkedRows = Array.from(checkedBoxes).map(box => box.closest('.request-card'));
-            checkedRows.forEach(row => {
-                delete this.requests[row.dataset.id];    
-                row.remove(); 
-            });
-            Request.saveRequests(this.requests);
-            this.syncBulkUI();
+            this.runBulkActions(
+                (card, req) => this.archiveLastVersion(card, req),
+                (card, req) => this.deleteRequests(card, req)
+            );
         });
 
         this.renderSavedRequests();        
@@ -217,6 +219,19 @@ class screenController {
         });
     }
 
+    loadArchive() {
+        try {
+            const raw = localStorage.getItem(ARCHIVED_REQUESTS);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+            
+        } catch (err) {
+            console.error('loadArchive failed:', err);
+            return [];
+        }
+    }
+
     openModal() {
         this.inputModal.style.display = 'block';
         this.patient.focus();
@@ -224,6 +239,30 @@ class screenController {
 
     closeModal() {
         this.inputModal.style.display = 'none';
+    }
+    
+    createRequest() {
+        const patient = this.patient.value;
+        const date = this.dueDate.value;
+        const urgency = this.urgency.value;
+        const serviceCategory = this.serviceCategory.value;
+        const description = this.description.value; 
+        
+        const newRequest = new Request(patient, date, urgency, serviceCategory, description);
+        
+        this.requests[newRequest.requestID] = newRequest;
+        Request.saveRequests(this.requests);
+        
+        this.displayRequest(this.requestDisplay.createRequestDiv(newRequest));
+        this.requestForm.reset();
+        this.closeModal();
+    }
+    
+    displayRequest(request) {
+        if (this.schedule.children.length===0) {
+            this.schedule.appendChild(this.requestDisplay.createHeaderDiv());
+        }
+        this.schedule.appendChild(request);
     }
 
     syncBulkUI() {
@@ -264,31 +303,45 @@ class screenController {
         });
     }
     
-    createRequest() {
-        const patient = this.patient.value;
-        const date = this.dueDate.value;
-        const urgency = this.urgency.value;
-        const serviceCategory = this.serviceCategory.value;
-        const description = this.description.value; 
-        
-        const newRequest = new Request(patient, date, urgency, serviceCategory, description);
-        
-        this.requests[newRequest.requestID] = newRequest;
-        Request.saveRequests(this.requests);
-        
-        this.displayRequest(this.requestDisplay.createRequestDiv(newRequest));
-        this.requestForm.reset();
-        this.closeModal();
-    }
-    
-    displayRequest(request) {
-        if (this.schedule.children.length===0) {
-            this.schedule.appendChild(this.requestDisplay.createHeaderDiv());
-        }
-        this.schedule.appendChild(request);
+    getCheckedRequests(){
+        return Array.from(this.schedule.querySelectorAll('.request-checkbox:checked'))
+        .map((box) => box.closest('.request-card'))
+        .filter(Boolean);
     }
 
-    saveEditedRequests() {
+    runBulkActions(...callbacks) {
+        const checkedCards = this.getCheckedRequests();
+        if (checkedCards.length === 0) return;
+
+        checkedCards.forEach((card) => {
+            const req = this.requests[card.dataset.id];
+            if (!req) return;
+
+            callbacks.forEach((cb) => cb(card, req));
+        });
+
+        Request.saveRequests(this.requests);
+        this.saveArchive();
+        this.syncBulkUI();
+    }
+
+    archiveLastVersion (card, req) {
+        if (!req) return;
+
+        req.history ??= [];
+        req.history.push({
+            version: req.version,
+            savedAt: new Date().toISOString(),
+            patient: req.patient,
+            dueDate: req.dueDate,
+            urgency: req.urgency,
+            status: req.status,
+            serviceCategory: req.serviceCategory,
+            description: req.description,
+        });
+    }
+
+    saveEditedRequests(card, req) {
         const fieldMap = {
         patient: 'patient',
         'due-date': 'dueDate',
@@ -297,44 +350,24 @@ class screenController {
         'service-category': 'serviceCategory',
         description: 'description',
         };
-
-        this.schedule
-        .querySelectorAll('.request-checkbox:checked')
-        .forEach((box) => {
-            const card = box.closest('.request-card');
-            if (!card) return;
-
-            const req = this.requests[card.dataset.id];
-            if (!req) return;
-
-            req.history ??= [];
-            req.history.push({
-                version: req.version,
-                savedAt: new Date().toISOString(),
-                patient: req.patient,
-                dueDate: req.dueDate,
-                urgency: req.urgency,
-                status: req.status,
-                serviceCategory: req.serviceCategory,
-                description: req.description,
-            });
-
             Object.entries(fieldMap).forEach(([name, prop]) => {
-            const control = card.querySelector(`[name="${name}"]`);
-            if (control) req[prop] = control.value;
+                const control = card.querySelector(`[name="${name}"]`);
+                if (control) req[prop] = control.value;
             });
-
+ 
             req.version += 1;
             card.dataset.urgency = req.urgency.toLowerCase();
-            box.checked = false;
-        });
-
-        Request.saveRequests(this.requests);
-        this.syncBulkUI();
+            card.querySelector('.request-checkbox').checked = false;
     }
 
-    deleteRequests () {
+    deleteRequests (card, req) {
+        this.deletedRequests.push(req);
+        delete this.requests[card.dataset.id]
+        card.remove();
+    }
 
+    saveArchive() {
+        localStorage.setItem(ARCHIVED_REQUESTS, JSON.stringify(this.deletedRequests));
     }
 }
 
