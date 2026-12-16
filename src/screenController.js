@@ -1,6 +1,7 @@
 import {DisplayRequests} from './displayRequests.js';
 import {Request} from './requests.js';
 import { ARCHIVED_REQUESTS, REQUEST_FIELDS } from './config.js';
+import './requests_styles.css';
 
 class ScreenController {
     constructor (){
@@ -44,7 +45,7 @@ class ScreenController {
         });
         
         this.actionSelector.addEventListener('change', () =>{
-                this.toggleEditStatus();
+            this.toggleEditStatus();
         });
 
         this.saveEditsButton.addEventListener('click', () => {
@@ -61,6 +62,10 @@ class ScreenController {
                 (card, req) => this.deleteRequests(card, req)
             );
         });
+
+        this.schedule.addEventListener('click', (event) => {
+            this.openSummaryPage(event);
+        })
 
         this.renderSavedRequests();        
     }
@@ -216,6 +221,19 @@ class ScreenController {
 
     saveArchive() {
         localStorage.setItem(ARCHIVED_REQUESTS, JSON.stringify(this.deletedRequests));
+    }
+
+    openSummaryPage(event){
+        const summaryBtn = event.target.closest('.add-detail-button');
+        if (!summaryBtn) return;
+        
+        event.preventDefault();
+
+        const row = summaryBtn.closest('.request-card');
+        const urlReqID = this.requests[row.dataset.id].requestID;
+        if(!urlReqID) return;
+
+        window.location.href = `requestSummary?requestId=${encodeURIComponent(urlReqID)}`;
     }
 }
 

@@ -1,0 +1,90 @@
+*, *::before, *::after { 
+  box-sizing: border-box; 
+}
+
+*{
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+}
+
+nav {
+    background-color: rgb(233, 152, 86);
+    
+}
+
+
+nav ul {
+    display: flex;
+    justify-content: space-around;
+    list-style-type: none;
+    padding: 12px;
+}
+
+header {
+    margin: 12px;
+    text-align: center;
+}
+
+a {
+    background-color: rgb(188, 187, 199);
+    border: 3px solid black;
+    border-radius: 10px;
+    padding: 0.3rem;
+    text-decoration: none;
+    color: black;
+    text-align: center;
+}
+
+h1{ 
+  padding: 1rem;
+  text-align: center;
+}
+
+#current-goals {
+  display: grid;
+  grid-template-columns: repeat(3, max-content) minmax(200px, 1fr) repeat(3, max-content);
+  column-gap: 1rem;
+  padding: 1rem;
+}
+
+.goals-row, .goals-header, .records-row, .records-header{
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+}
+
+.goals-header, .records-header{
+  font-weight: 700;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cell-input:disabled {
+  opacity: 1; /* overrides browser greying-out on disabled elements */
+  border-color: transparent;
+  background: transparent;
+  appearance: none; /* hides the dropdown arrow on locked <select> */
+  pointer-events: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.cell-input.is-editable {
+  appearance: auto;
+  border-color: #3b82f6;
+  background: #ffffff;
+  pointer-events: auto;
+}
+
+#services-summary{
+  display: none;
+  grid-template-columns: repeat(5, max-content);
+  column-gap: 1rem;
+  padding: 1rem;
+}
+
+#services-summary.h2{
+  grid-column: 0/-1;
+}

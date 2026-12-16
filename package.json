@@ -8,7 +8,6 @@
     "build": "webpack",
     "watch": "webpack --watch"
   },
-  
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mmart007/ehr.git"
@@ -22,6 +21,9 @@
   },
   "homepage": "https://github.com/mmart007/ehr#readme",
   "devDependencies": {
+    "css-loader": "^7.1.5",
+    "html-webpack-plugin": "^5.6.8",
+    "style-loader": "^4.0.0",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.2"
   }

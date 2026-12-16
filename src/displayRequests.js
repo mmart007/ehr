@@ -61,6 +61,12 @@ class DisplayRequests {
             requestContainer.appendChild(control);
         });
         
+        const addReviewDetails = document.createElement('button');
+        addReviewDetails.type='button';
+        addReviewDetails.classList.add('add-detail-button');
+        addReviewDetails.textContent = 'View/Document Care';
+        requestContainer.appendChild(addReviewDetails);
+        
         requestContainer.dataset.urgency = request.urgency.toLowerCase();
         return requestContainer;
     }

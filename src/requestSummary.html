@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical documentation</title>
+</head>
+<body>
+    <form id="new-service-form">
+        <p id="patient">Patient ID: </p>
+        <p id="request-summary"></p>
+        <h2>Care plan</h2>
+        <select id='user-mode' name="user-mode" required>
+            <option value="read">View goals</option>
+            <option value="edit">Edit goals</option>
+        </select>
+        <div id="current-goals"></div>
+
+        <!-- Add plan task -->
+        <fieldset id="goal-fieldset" class="summary-fieldsets">
+            <legend>Add item to care plan</legend>
+            
+            <label for="plan-type">Type:</label>
+            <input type="text" id="plan-type" name="plan-type" list="plan-options" placeholder="Select or type...">
+            
+            <datalist id="plan-options">
+                <option value="Monitoring">
+                <option value="Intervention">
+                <option value="Lifestyle">
+            </datalist>
+
+            <label for="plan-goal">Goal</label>
+            <input type="text" id="plan-goal" name="plan-goal">
+
+            <label for="plan-target-date">Target date</label>
+            <input type="date" id="plan-target-date" name="plan-target-date">
+
+            <label for="plan-notes">Note:</label>
+            <input type="text" id="plan-notes" name="plan-notes">
+
+            <button id="add-plan-item">Add</button>
+        </fieldset>
+        <h2>Document a service</h2>
+        <div class="form-group">
+            <label for="service-date">Service date</label>
+            <input type="date" class="default-today" id='service-date' name="service-date">
+        </div>
+
+        <!-- 1. Assessments -->
+        <fieldset class="summary-fieldsets">
+            <legend>Assessments</legend>
+            <input type="hidden" class="record-category" name="records[0][category]" value="assessment">
+
+            <label for="assess-type">Type:</label>
+            <input type="text" class="service-type" id="assess-type" name="records[0][type]" list="assessment-options" placeholder="Select or type...">
+            
+            <datalist id="assessment-options">
+                <option value="Blood Pressure">
+                <option value="Heart Rate">
+                <option value="Respiratory Rate">
+                <option value="Pain Scale">
+            </datalist>
+
+            <label for="assess-result">Result:</label>
+            <input type="text" class="service-result" id="assess-result" name="records[0][result]">
+
+            <label for="assess-note">Note:</label>
+            <input type="text" class="service-notes" id="assess-note" name="records[0][note]">
+        
+            <button id="add-asmt" class="add-record">Add</button>
+        </fieldset>
+
+        <!-- 2. Diagnoses -->
+        <fieldset class="summary-fieldsets">
+            <legend>Diagnoses</legend>
+            <input type="hidden" class="record-category" name="records[1][category]" value="diagnosis">
+
+            <label for="diag-type">Type:</label>
+            <select id="diag-type" class="service-type" name="records[1][type]">
+            <option value="hypertension">Hypertension</option>
+            <option value="arrhythmia">Arrhythmia</option>
+            </select>
+
+            <label for="diag-result">Result:</label>
+            <input type="text" class="service-result" id="diag-result" name="records[1][result]">
+
+            <label for="diag-note">Note:</label>
+            <input type="text" class="service-notes" id="diag-note" name="records[1][note]">
+            
+            <button id="add-diagnosis" class="add-record">Add</button>
+        </fieldset>
+
+        <!-- 3. Interventions -->
+        <fieldset class="summary-fieldsets">
+            <legend>Interventions</legend>
+            <input type="hidden" class="record-category" name="records[2][category]" value="intervention">
+
+            <label for="inter-type">Type:</label>
+            <select class="service-type" id="inter-type" name="records[2][type]">
+            <option value="medication">Medication</option>
+            <option value="lifestyle">Lifestyle Change</option>
+            </select>
+
+            <label for="inter-result">Result:</label>
+            <input type="text" class="service-result" id="inter-result" name="records[2][result]">
+
+            <label for="inter-note">Note:</label>
+            <input type="text" class="service-notes" id="inter-note" name="records[2][note]">
+            <button id="add-intervention" class="add-record">Add</button>
+        </fieldset>
+        <div id="services-summary">
+            <h2>Summary of services</h2>
+        </div>
+        <div class="form-buttons">
+                <button id='cancel-btn' value="cancel" type="button" formnovalidate>Cancel</button>
+                <button id="confirm-btn">Confirm</button>
+        </div>
+    </form>
+</body>
+</html>

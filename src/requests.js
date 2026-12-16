@@ -55,10 +55,6 @@ class Request {
             }
     }
 
-    changeStatus(newStatus) {
-        this.status = newStatus
-    }
-
     static createDeletionRecord (request) {
         return { requestID: request.requestID, 
             deletedAt: new Date().toISOString(), 
